@@ -23,7 +23,7 @@ def operation(value, op):
         old = re.search(r'\[([0-9])->([0-9])\]', op).group(1)
         new = re.search(r'\[([0-9])->([0-9])\]', op).group(2)
         new_value = value.replace(old, new)
-        return int(value)
+        return int(new_value)
     elif 'b' in op:
         value = str(value)
         if len(value) == 1:
@@ -56,33 +56,19 @@ class Tree:
         bottom = set([x.node_numbers() for x in self.childrens])
         return len(childrens) + bottom_lenght
 
-def build_tree(tree, numbers = set([0])):
-    for x in instructions:
-        next_value = operation(node.value, x)
-        if next_value not in numbers:
-            numbers.add(next_value)
-            tree = build_tree(Tree(next_value), numbers))
+numbers = set()
+root = Tree(0)
+to_visit = [root]
+while len(to_visit) > 0:
+    node = to_visit.pop(0)
+    if node.value not in numbers:
+        numbers.add(node.value)
+        for x in instructions:
+            next_value = operation(node.value, x)
+            child = Tree(next_value)
+            node.add_child(child)
+            to_visit.append(child)
 
-            tree.add_child(Tree(next_value))
-
-numbers = set([0])
-root = Tree()
-node = root
-while True:
-    for x in instructions:
-        next_value = operation(node.value, x)
-    for x in product(instructions, repeat=i + 1):
-        final = 0
-        for op in x:
-            final = operation(final, op)
-        if final not in numbers:
-            numbers.add(final)
-            total += final
-            new_value_seen = True
-    i += 1
-    if not new_value_seen:
-        break
-    new_value_seen = False
-
+total = sum(numbers)
 print(f'Total of available numbers: {total}')
 pyperclip.copy(f'{total}')
